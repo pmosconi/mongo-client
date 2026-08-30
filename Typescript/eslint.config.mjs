@@ -26,6 +26,6 @@ export default [
     },
   },
   {
-    ignores: ['eslint.config.js', 'dist/**', 'deploy/**', 'node_modules/**', 'lambda-local.cjs', '**/backup/**'],
+    ignores: ['eslint.config.mjs', 'dist/**', 'deploy/**', 'node_modules/**', 'lambda-local.cjs', '**/backup/**'],
   },
 ];

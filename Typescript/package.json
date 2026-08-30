@@ -12,7 +12,10 @@
   },
   "scripts": {
     "build": "rm -rf dist && tsup src/index.ts --dts --sourcemap --format esm,cjs",
-    "test": "vitest"
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "lint": "eslint .",
+    "prepublishOnly": "npm run build"
   },
   "publishConfig": {
     "access": "public"
