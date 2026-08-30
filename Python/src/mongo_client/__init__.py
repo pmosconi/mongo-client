@@ -1,6 +1,8 @@
 """Singleton MongoDB client for AWS Lambda and serverless environments."""
 
+from importlib.metadata import version
+
 from mongo_client.client import MongoDbConnection
 
-__version__ = "1.0.0"
+__version__ = version("actvalue.mongo-client")
 __all__ = ["MongoDbConnection"]

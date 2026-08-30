@@ -1,4 +1,4 @@
-.PHONY: help install-ts install-py test-ts test-py lint-ts lint-py format-py build-ts build-py publish-ts publish-py publish-py-test clean venv-py install test
+.PHONY: help install-ts install-py test-ts test-py lint-ts lint-py typecheck-py format-py build-ts build-py publish-ts publish-py publish-py-test clean venv-py install test
 
 help:
 	@echo "Available commands:"
@@ -10,6 +10,7 @@ help:
 	@echo "  make test               - Run all tests"
 	@echo "  make lint-ts            - Lint TypeScript code"
 	@echo "  make lint-py            - Lint Python code"
+	@echo "  make typecheck-py       - Type-check Python code (mypy strict)"
 	@echo "  make format-py          - Format Python code"
 	@echo "  make build-ts           - Build TypeScript package"
 	@echo "  make build-py           - Build Python package"
@@ -49,16 +50,19 @@ lint-py:
 	cd Python && uv run ruff check src tests
 	cd Python && uv run ruff format --check src tests
 
+typecheck-py:
+	cd Python && uv run mypy src
+
 format-py:
 	cd Python && uv run ruff format src tests
 
 build-py:
-	cd Python && uv build
+	cd Python && rm -rf dist && uv build
 
-publish-py:
+publish-py: build-py
 	cd Python && uv run twine upload dist/*
 
-publish-py-test:
+publish-py-test: build-py
 	cd Python && uv run twine upload --repository testpypi dist/*
 
 # Utility commands

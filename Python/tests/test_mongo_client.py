@@ -38,7 +38,9 @@ def mock_client() -> MagicMock:
 
 @pytest.mark.unit
 @patch("mongo_client.client.AsyncMongoClient")
-async def test_mongo_client_basic(mock_mongo_client: MagicMock, mock_client: MagicMock, mongo: MongoDbConnection) -> None:
+async def test_mongo_client_basic(
+    mock_mongo_client: MagicMock, mock_client: MagicMock, mongo: MongoDbConnection
+) -> None:
     """Test basic MongoDB client functionality."""
     # Setup mock
     mock_mongo_client.return_value = mock_client
@@ -77,7 +79,9 @@ async def test_mongo_client_basic(mock_mongo_client: MagicMock, mock_client: Mag
 
 @pytest.mark.unit
 @patch("mongo_client.client.AsyncMongoClient")
-async def test_mongo_client_reuse(mock_mongo_client: MagicMock, mock_client: MagicMock, mongo: MongoDbConnection) -> None:
+async def test_mongo_client_reuse(
+    mock_mongo_client: MagicMock, mock_client: MagicMock, mongo: MongoDbConnection
+) -> None:
     """Test that the same connection is reused."""
     # Setup mock
     mock_mongo_client.return_value = mock_client

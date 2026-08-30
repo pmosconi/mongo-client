@@ -2,6 +2,7 @@
 
 import asyncio
 import os
+from typing import Any
 
 from pymongo import AsyncMongoClient
 from pymongo.asynchronous.database import AsyncDatabase
@@ -14,11 +15,11 @@ class MongoDbConnection:
 
     def __init__(self) -> None:
         """Initialize the connection manager."""
-        self._db: AsyncDatabase | None = None
+        self._db: AsyncDatabase[dict[str, Any]] | None = None
         self._lock = asyncio.Lock()
         self._is_connecting = False
 
-    async def _mongo_connect(self) -> AsyncDatabase:
+    async def _mongo_connect(self) -> AsyncDatabase[dict[str, Any]]:
         """Establish a new MongoDB connection.
 
         Returns:
@@ -36,7 +37,7 @@ class MongoDbConnection:
 
             pool_size = int(os.environ.get("MONGO_POOL_SIZE", "5"))
 
-            client = AsyncMongoClient(
+            client: AsyncMongoClient[dict[str, Any]] = AsyncMongoClient(
                 mongo_url,
                 minPoolSize=pool_size,
                 connectTimeoutMS=CONNECT_TIMEOUT_MS,
@@ -54,7 +55,7 @@ class MongoDbConnection:
             self._is_connecting = False
             raise
 
-    async def get_db(self) -> AsyncDatabase:
+    async def get_db(self) -> AsyncDatabase[dict[str, Any]]:
         """Get the database connection, creating it if necessary.
 
         This method implements a singleton pattern with concurrent access handling.
