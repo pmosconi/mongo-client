@@ -1,6 +1,6 @@
 {
   "name": "@actvalue/mongo-client",
-  "version": "3.0.0",
+  "version": "4.0.0",
   "description": "Singleton MongoDB client for AWS Lambda and more",
   "main": "./dist/index.js",
   "exports": {
@@ -28,18 +28,15 @@
   },
   "devDependencies": {
     "@types/node": "^24.x",
-    "@typescript-eslint/eslint-plugin": "^8.50.1",
-    "@typescript-eslint/parser": "^8.50.1",
-    "eslint": "^9.39.2",
-    "eslint-config-prettier": "10.1.8",
-    "eslint-plugin-prettier": "5.5.4",
-    "prettier": "^3.7.4",
+    "@typescript-eslint/eslint-plugin": "^8.68.0",
+    "@typescript-eslint/parser": "^8.68.0",
+    "eslint": "^10.9.1",
     "tsup": "^8.5.1",
-    "typescript": "^5.9.3",
-    "vitest": "^4.0.16",
+    "typescript": "^6.0.3",
+    "vitest": "^4.1.11",
     "vitest-mongodb": "^1.0.3"
   },
   "dependencies": {
-    "mongodb": "^7.0.0"
+    "mongodb": "^7.6.0"
   }
 }
