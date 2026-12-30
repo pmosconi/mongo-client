@@ -1,6 +1,6 @@
 {
   "name": "@actvalue/mongo-client",
-  "version": "4.0.0",
+  "version": "5.0.0",
   "description": "Singleton MongoDB client for AWS Lambda and more",
   "main": "./dist/index.js",
   "exports": {
@@ -40,6 +40,6 @@
     "vitest-mongodb": "^1.0.3"
   },
   "dependencies": {
-    "mongodb": "^7.6.0"
+    "mongodb": "^7.10.1"
   }
 }
