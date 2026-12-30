@@ -1,6 +1,6 @@
 [project]
 name = "actvalue.mongo-client"
-version = "2.0.0"
+version = "3.0.0"
 description = "Singleton MongoDB client for AWS Lambda and serverless environments"
 authors = [{name = "ActValue"}]
 readme = "README.md"
@@ -19,7 +19,7 @@ classifiers = [
 ]
 
 dependencies = [
-    "pymongo>=4.17.0",
+    "pymongo>=4.20.3",
 ]
 
 [project.optional-dependencies]
