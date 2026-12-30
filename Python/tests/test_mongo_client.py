@@ -1,10 +1,12 @@
 """Tests for MongoDB client singleton."""
 
+import asyncio
 import os
 from collections.abc import AsyncGenerator
 from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
+from pymongo.errors import InvalidOperation
 
 from mongo_client import MongoDbConnection
 
@@ -117,8 +119,6 @@ async def test_mongo_client_concurrent_reuse(
     mock_mongo_client: MagicMock, mock_client: MagicMock, mongo: MongoDbConnection
 ) -> None:
     """Test concurrent connections return the same instance."""
-    import asyncio
-
     # Setup mock
     mock_mongo_client.return_value = mock_client
     mock_db = mock_client.get_database.return_value
@@ -145,3 +145,79 @@ async def test_mongo_client_concurrent_reuse(
 
     # Cleanup
     await users.delete_many({"username": "test123"})
+
+
+@pytest.mark.unit
+async def test_defaults_without_options(
+    mongo: MongoDbConnection, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Test that the defaults apply when no options are given."""
+    monkeypatch.delenv("MONGO_POOL_SIZE")
+
+    # A real client: it does not connect until the first operation
+    db = await mongo.get_db()
+    pool_options = db.client.options.pool_options
+    assert pool_options.min_pool_size == 5
+    assert pool_options.connect_timeout == 30
+    assert pool_options.socket_timeout == 1440
+    assert pool_options.max_idle_time_seconds == 3
+
+
+@pytest.mark.unit
+async def test_options_override_defaults(mongo: MongoDbConnection) -> None:
+    """Test that options override the defaults, the others stay and later calls are ignored."""
+    db = await mongo.get_db(minPoolSize=1, maxIdleTimeMS=5000, appname="options-test")
+    pool_options = db.client.options.pool_options
+    assert pool_options.min_pool_size == 1  # wins over MONGO_POOL_SIZE too
+    assert pool_options.max_idle_time_seconds == 5
+    assert pool_options.appname == "options-test"
+    assert pool_options.connect_timeout == 30
+    assert pool_options.socket_timeout == 1440
+
+    assert await mongo.get_db(minPoolSize=2) is db
+    assert db.client.options.pool_options.min_pool_size == 1
+
+
+@pytest.mark.unit
+async def test_close_without_client(mongo: MongoDbConnection) -> None:
+    """Test that close does nothing when there is no client."""
+    await mongo.close()
+    assert mongo._db is None
+
+
+@pytest.mark.unit
+async def test_get_db_after_close(mongo: MongoDbConnection) -> None:
+    """Test that close closes the client and the next get_db creates a new one."""
+    db1 = await mongo.get_db()
+    await mongo.close()
+    with pytest.raises(InvalidOperation):
+        await db1.command("ping")
+
+    db2 = await mongo.get_db(minPoolSize=1)
+    assert db2.client is not db1.client
+    assert db2.client.options.pool_options.min_pool_size == 1
+    await mongo.close()
+
+
+@pytest.mark.unit
+async def test_get_db_while_close_hangs(mongo: MongoDbConnection) -> None:
+    """Test that a pending close neither blocks nor clears the next client."""
+    db1 = await mongo.get_db()
+    started, release = asyncio.Event(), asyncio.Event()
+
+    async def hanging_close() -> None:
+        started.set()
+        await release.wait()
+
+    with patch.object(db1.client, "close", hanging_close):
+        closing = asyncio.create_task(mongo.close())
+        await started.wait()
+        db2 = await mongo.get_db()
+        assert db2 is not db1
+
+        release.set()
+        await closing
+
+    assert await mongo.get_db() is db2
+    await db1.client.close()
+    await mongo.close()

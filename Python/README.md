@@ -49,6 +49,33 @@ async def main():
 asyncio.run(main())
 ```
 
+### Client options
+
+`get_db(**options)` accepts the keyword options of PyMongo's [`AsyncMongoClient`](https://pymongo.readthedocs.io/en/stable/api/pymongo/asynchronous/mongo_client.html). They override the defaults below; the defaults you don't mention stay in place.
+
+```python
+db = await mongo.get_db(maxPoolSize=20, serverSelectionTimeoutMS=5000)
+```
+
+| Option | Default |
+| --- | --- |
+| `minPoolSize` | `MONGO_POOL_SIZE`, or `5` if not set |
+| `connectTimeoutMS` | `30000` |
+| `socketTimeoutMS` | `1440000` |
+| `maxIdleTimeMS` | `3000` |
+
+Options only count for the call that creates the client. Later calls on the same `MongoDbConnection` return the existing database and ignore them; to apply new options, call `close()` first.
+
+PyMongo rejects a `maxPoolSize` lower than `minPoolSize`, so to go below the default set both, e.g. `get_db(minPoolSize=1, maxPoolSize=1)`.
+
+### Closing the connection
+
+```python
+await mongo.close()
+```
+
+`close()` closes the client and its connection pool, and does nothing if there is no client. The next `get_db()` creates a new client, even if the close has not finished yet. A database obtained before the close can't be used any more: call `get_db()` again.
+
 ## AWS Lambda Usage
 
 Perfect for serverless environments where connection reuse is critical:
@@ -67,11 +94,15 @@ async def lambda_handler(event, context):
     # is bound to the event loop it was created on
     mongo = MongoDbConnection()
     
-    db = await mongo.get_db()
-    collection = db["my_collection"]
-    
-    result = await collection.find_one({"_id": event["id"]})
-    return {"statusCode": 200, "body": result}
+    try:
+        db = await mongo.get_db()
+        collection = db["my_collection"]
+
+        result = await collection.find_one({"_id": event["id"]})
+        return {"statusCode": 200, "body": result}
+    finally:
+        # Each invocation has its own client: close it or its connections stay open
+        await mongo.close()
 ```
 
 > ⚠️ **Python Lambda Note**: Unlike the TypeScript version, the Python client should be initialized inside the handler function. This is because Python's AsyncMongoClient binds to the asyncio event loop at creation time. AWS Lambda may create new event loops between invocations, causing "Cannot use AsyncMongoClient in different event loop" errors if the instance is created at module level.

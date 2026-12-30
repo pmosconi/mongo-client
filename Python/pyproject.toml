@@ -1,6 +1,6 @@
 [project]
 name = "actvalue.mongo-client"
-version = "3.0.0"
+version = "3.1.0"
 description = "Singleton MongoDB client for AWS Lambda and serverless environments"
 authors = [{name = "ActValue"}]
 readme = "README.md"
